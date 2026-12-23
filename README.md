@@ -9,7 +9,7 @@
 [![Python](https://img.shields.io/badge/Python-3.x-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Autodesk Fusion](https://img.shields.io/badge/Autodesk-Fusion%20360-0696D7?logo=autodesk&logoColor=white)](https://www.autodesk.com/products/fusion-360/)
 [![OpenRocket](https://img.shields.io/badge/Design-OpenRocket-orange)](https://openrocket.info/)
-[![License](https://img.shields.io/badge/License-Add%20your%20license-lightgrey)](#-license)
+[![License](https://img.shields.io/badge/License-MIT-lightgrey)](#-license)
 
 *An OpenRocket-to-CAD importer for makers, rocketry teams, and experimental designers.*
 
