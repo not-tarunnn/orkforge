@@ -30,25 +30,27 @@ def convert(app, path, out):
 class Execute(adsk.core.CommandEventHandler):
     def notify(self, args):
         app = adsk.core.Application.get()
-        dlg = app.userInterface.createFolderDialog()
-        dlg.title = "Folder containing .ork files"
-        if dlg.showDialog() != adsk.core.DialogResults.DialogOK:
+        dlg = app.userInterface.createFileDialog()
+        dlg.title = "Choose an .ork file"
+        dlg.filter = "OpenRocket files (*.ork)"
+        dlg.isMultiSelectEnabled = False
+        if dlg.showOpen() != adsk.core.DialogResults.DialogOK:
             return
-        src = dlg.folder
+        src, f = os.path.split(dlg.filename)
         out = os.path.join(src, "fusion_export")
         os.makedirs(out, exist_ok=True)
-        files = sorted(f for f in os.listdir(src) if f.lower().endswith(".ork"))
         log = []
-        for f in files:
-            try:
-                warns = convert(app, os.path.join(src, f), out)
-                log.append(f"OK {f}" + "".join(f"\n   - {w}" for w in warns))
-            except Exception:
-                log.append(f"FAILED {f}\n{traceback.format_exc()}")
-        text = "\n".join(log) or "No .ork files found."
-        with open(os.path.join(out, "report.txt"), "w", encoding="utf-8") as fh:
+        try:
+            warns = convert(app, os.path.join(src, f), out)
+            log.append(f"OK {f}" + "".join(f"\n   - {w}" for w in warns))
+            status = "Converted"
+        except Exception:
+            log.append(f"FAILED {f}\n{traceback.format_exc()}")
+            status = "Failed to convert"
+        text = "\n".join(log)
+        with open(os.path.join(out, os.path.splitext(f)[0] + "_report.txt"), "w", encoding="utf-8") as fh:
             fh.write(text)
-        app.userInterface.messageBox(f"{len(files)} file(s) processed. See report.txt in:\n{out}")
+        app.userInterface.messageBox(f"{status} {f}. See the report in:\n{out}")
 
 class Created(adsk.core.CommandCreatedEventHandler):
     def notify(self, args):
@@ -59,7 +61,7 @@ class Created(adsk.core.CommandCreatedEventHandler):
 def run(context):
     ui = adsk.core.Application.get().userInterface
     cmd = ui.commandDefinitions.itemById(ID) or ui.commandDefinitions.addButtonDefinition(
-        ID, "Convert ORK folder", "Convert every .ork file in a folder")
+        ID, "Convert ORK file", "Convert one .ork file")
     h = Created()
     cmd.commandCreated.add(h)
     handlers.append(h)

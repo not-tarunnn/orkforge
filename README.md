@@ -3,9 +3,9 @@
 ## Install
 1. Unzip. In Fusion: Utilities > Add-Ins > Scripts and Add-Ins.
 2. Add the `OpenRocketImporter` folder (the + button), then Run.
-3. Click **Convert ORK folder** in the Add-Ins panel and pick a folder.
+3. Click **Convert ORK file** in the Add-Ins panel and pick a file.
 
-Output goes to `fusion_export/`: one `.f3d` per rocket, an STL per part, and `report.txt`.
+Output goes to `fusion_export/` next to your file: a `.f3d`, an STL per part, and a `_report.txt`.
 
 ## Supported
 Nose cones, body tubes, transitions, shoulders, inner tubes, couplers, centering rings,
