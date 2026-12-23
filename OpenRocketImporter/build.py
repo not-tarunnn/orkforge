@@ -6,12 +6,18 @@ V = adsk.core.ValueInput.createByReal
 OPS = adsk.fusion.FeatureOperations
 
 def sketch_at(comp, degrees):
-    plane = comp.xYConstructionPlane
-    if degrees % 360:
+    if degrees % 180 == 0:
+        return comp.sketches.add(comp.xYConstructionPlane)
+    a = math.radians(degrees)
+    for sign in (1, -1):  # keep whichever rotation contains the radial direction
         inp = comp.constructionPlanes.createInput()
-        inp.setByAngle(comp.xConstructionAxis, V(math.radians(degrees)), plane)
+        inp.setByAngle(comp.xConstructionAxis, V(sign*a), comp.xYConstructionPlane)
         plane = comp.constructionPlanes.add(inp)
-    return comp.sketches.add(plane)
+        n = plane.geometry.normal
+        if abs(n.y*math.cos(a) + n.z*math.sin(a)) < 1e-6:
+            return comp.sketches.add(plane)
+        plane.deleteMe()
+    raise RuntimeError("could not create sketch plane")
 
 def draw(sk, segments, degrees, offset=0):
     """Segments are lists of (x, radius); two points = line, more = spline."""
